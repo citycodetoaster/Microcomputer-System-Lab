@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=\, initial-scale=1.0">
+	<title>Nodejs</title>
+	<script src="../server.js"></script>
+	<script src="./index.js"></script>
+</head>
+<body>
+	<h1>Nodejs</h1>
+	<hr>
+	<form id="ledForm">
+	    	<h2>LED Control Panel</h2>
+		<div>
+			<input type="checkbox" id="led1" name="led1">
+		    <label for="led1">LED1</label>
+		    	<input type="checkbox" id="led2" name="led2">
+		    <label for="led2">LED2</label>
+		</div>
+		<div>
+			<input type="checkbox" id="led3" name="led3">
+		    <label for="led3">LED3</label>            
+			<input type="checkbox" id="led4" name="led4">
+		    <label for="led4">LED4</label>
+		</div>
+		<div>
+			<input type="radio" id="on" name="led_state" value="on" checked>
+		    <label for="on">ON</label>
+		    <input type="radio" id="off" name="led_state" value="off">
+		    <label for="off">OFF</label>
+		</div>
+		<br>
+
+		<input type="submit" value="Submit">
+		<div id="status">
+			<br>
+			<div id="led1_state">LED1 OFF</div>
+			<div id="led2_state">LED2 OFF</div>
+			<div id="led3_state">LED3 OFF</div>
+			<div id="led4_state">LED4 OFF</div>
+		</div>
+	</form>
+    	<hr>
+	<form id="shineForm">
+		<h2>LED Switch Frquency</h2>       
+		<input type="text" value="5" id="shine" name ="shine">
+		<br>
+		<input type="submit" value="Mode_Shine">
+		<p>Mode_Shine_Times: <span  id="shine_state">5</span></p>
+	</form>
+</body>
+</html>

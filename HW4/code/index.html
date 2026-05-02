@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=\, initial-scale=1.0">
+	<title>Nodejs</title>
+</head>
+<body>
+	<h1>Nodejs</h1>
+	<hr>
+    	<h2>LED Control Panel</h2>
+        <div>
+        	<input type="checkbox" id="led1" name="led1">
+            <label for="led1">LED1</label>
+            <input type="checkbox" id="led2" name="led2">
+            <label for="led1">LED2</label>
+        </div>
+        <div>
+        	<input type="checkbox" id="led3" name="led3">
+            <label for="led1">LED3</label>            
+        	<input type="checkbox" id="led4" name="led4">
+            <label for="led1">LED4</label>
+        </div>
+        <div>
+        	<input type="radio" id="on" name="led_state" value="on">
+            <label for="on">ON</label>
+            <input type="radio" id="off" name="led_state" value="off">
+            <label for="off">OFF</label>
+        </div>
+        <br>
+        <input type="submit" value="Submit">
+        <div>
+        	<br>
+            <div>LED1 OFF</div>
+            <div>LED2 OFF</div>
+            <div>LED3 OFF</div>
+            <div>LED4 OFF</div>
+        </div>
+    <hr>
+	<form action="/index" method="get">
+		<h2>LED Switch Frquency</h2>       
+        <input type="text" value="5">
+        <br>
+		<input type="submit" value="Mode_Shine">
+        <p>Mode_Shine_Times: ${f_time}</p>
+	</form>
+</body>
+</html>

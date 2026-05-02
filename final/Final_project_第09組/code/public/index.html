@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>生物實驗室監控</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            text-align: center; 
+            background: #222; 
+            color: #fff; 
+            padding: 20px; 
+            transition: background-color 0.5s;
+        }
+        .dashboard { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+            max-width: 600px; 
+            margin: 0 auto; 
+        }
+        .card { 
+            background: #333; 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        h1 { grid-column: span 2; color: #4CAF50; margin-bottom: 10px; }
+        
+        
+        .value { font-size: 2.5em; font-weight: bold; margin: 10px 0; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .status-light { padding: 10px; border-radius: 8px; font-weight: bold; transition: background 0.3s; }
+        .day { background: #f1c40f; color: #000; box-shadow: 0 0 10px #f1c40f80; transition: all 0.5s ease;}
+        .night { background: #34495e; color: #fff; box-shadow: 0 0 10px #34495e80; transition: all 0.5s ease;}
+        .card-day { 
+            background-color: #f1c40f !important; 
+            color: #000 !important;
+        }
+        .card-day h3 { color: #333 !important; }
+
+        .card-night { 
+            background-color: #34495e !important;
+            color: #ecf0f1 !important;
+        }
+        .card-night h3 { color: #bdc3c7 !important; } 
+        .blink { background: #e74c3c; color: white; animation: flash 0.8s infinite; }
+        
+        @keyframes flash { 0% {opacity:1} 50% {opacity:0.4} 100% {opacity:1} }
+        
+        
+        .controls { 
+            grid-column: span 2; 
+            background: #444; 
+            padding: 25px; 
+            margin-top: 10px; 
+            border-radius: 12px; 
+            border: 1px solid #555;
+        }
+
+        input[type="number"] {
+            background-color: #2c3e50;
+            border: 2px solid #555;
+            color: #fff;
+            padding: 10px 15px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            outline: none;
+            width: 80px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: #3498db; 
+            background-color: #34495e;
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.5);
+        }
+
+        
+        button {
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: translateY(2px); 
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+      
+        .btn-run { 
+            background: linear-gradient(135deg, #27ae60, #2ecc71); 
+            color: white; 
+            width: 100%; 
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        .btn-run:hover { 
+            background: linear-gradient(135deg, #219150, #27ae60); 
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.4);
+        }
+
+     
+        .btn-stop { 
+            background: linear-gradient(135deg, #c0392b, #e74c3c) !important;
+        }
+        .btn-stop:hover {
+            background: linear-gradient(135deg, #a93226, #c0392b) !important;
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.4);
+        }
+
+       
+        .btn-set {
+            background-color: #3498db;
+            color: white;
+            margin-left: 10px;
+        }
+        .btn-set:hover {
+            background-color: #2980b9;
+        }
+
+   
+        label {
+            font-size: 1.1rem;
+            margin-right: 10px;
+            color: #ddd;
+        }
+
+        .help { color: #888; margin-top: 25px; font-size: 0.85em; background: #333; padding: 10px; border-radius: 50px; display: inline-block;}
+
+        .time-display {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.6em; 
+            display: block;
+            margin-top: 5px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <h1>🦠 細菌培養箱監控系統</h1>
+
+        <div class="card">
+            <h3>目前環境亮度 (ADC)</h3>
+            <div id="adcVal" class="value">0</div>
+        </div>
+
+        <div class="card">
+            <h3>目前狀態</h3>
+            <div id="statusText" class="status-light">待機中</div>
+        </div>
+
+        <div class="card">
+            <h3>閥值設定</h3>
+            <div id="threshVal" class="value">300</div>
+            <small>按 ↑ ↓ 調整</small>
+        </div>
+
+        <div class="card" id="cycleCard">
+            <h3>日夜循環</h3>
+            <div id="cycleText" class="value">--</div>
+        </div>
+
+        <div class="controls">
+            <button id="btnRun" class="btn-run" onclick="sendCmd('toggle_run')">開始偵測 (Space)</button>
+            
+            <div style="display: flex; justify-content: center; align-items: center;">
+                <label>閃爍頻率 (秒): </label>
+                <input type="number" id="freqInput" value="0.5" step="0.1">
+                <button class="btn-set" onclick="updateFreq()">設定 (Enter)</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="help">
+        ⌨️ 快捷鍵：[Space] 啟動/暫停 | [↑] 閥值+50 | [↓] 閥值-50 | [Enter] 設定頻率
+    </div>
+
+    <script>
+        
+        setInterval(() => {
+            fetch('/api/status').then(r => r.json()).then(data => {
+                document.getElementById('adcVal').innerText = data.adc;
+                document.getElementById('threshVal').innerText = data.threshold;
+                
+               
+                const btn = document.getElementById('btnRun');
+                btn.innerText = data.running ? "停止偵測 (Space)" : "開始偵測 (Space)";
+                
+                btn.className = data.running ? "btn-run btn-stop" : "btn-run";
+
+             
+                const st = document.getElementById('statusText');
+                st.innerText = data.mode;
+                st.className = "status-light"; 
+                if (data.mode.includes("Blinking")) st.classList.add("blink");
+                
+                const cycle = document.getElementById('cycleText');
+                const cycleText = document.getElementById('cycleText');
+                const cycleCard = document.getElementById('cycleCard');
+                
+                const hourStr = (data.current_hour < 10 ? '0' : '') + data.current_hour + ":00";
+
+                
+                if (data.is_daytime) {
+                    cycle.innerText = "☀️ 白天 (" + hourStr + ")";
+                    cycle.className = "value";
+                    cycleCard.classList.remove('card-night');
+                    cycleCard.classList.add('card-day');
+                } else {
+                    cycle.innerText = "🌙 晚上 (" + hourStr + ")";
+                    cycle.className = "value";
+                    cycleCard.classList.remove('card-day');
+                    cycleCard.classList.add('card-night');
+                }
+            });
+        }, 200);
+
+        
+        function sendCmd(cmd, val = null) {
+            fetch('/api/control', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ command: cmd, value: val })
+            });
+        }
+
+        function updateFreq() {
+            const val = document.getElementById('freqInput').value;
+            
+            const btn = document.querySelector('.btn-set');
+            const originalText = btn.innerText;
+            btn.innerText = "已更新!";
+            setTimeout(() => btn.innerText = originalText, 1000);
+            
+            sendCmd('set_freq', val);
+        }
+
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') {
+                if(e.key === 'Enter') updateFreq();
+                return;
+            }
+
+            switch(e.code) {
+                case 'Space': 
+                    e.preventDefault(); 
+                    sendCmd('toggle_run'); 
+                    break;
+                case 'ArrowUp': 
+                    sendCmd('set_threshold', parseInt(document.getElementById('threshVal').innerText) + 50); 
+                    break;
+                case 'ArrowDown': 
+                    sendCmd('set_threshold', parseInt(document.getElementById('threshVal').innerText) - 50); 
+                    break;
+                case 'Enter':
+                    updateFreq();
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>
